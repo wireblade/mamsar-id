@@ -82,14 +82,14 @@
                                 <flux:icon.building-office-2 class="size-4" />
 
                                 {{-- Static until relationship is ready --}}
-                                {{ $employee->empinfo->position->department->company->name }}
+                                {{ $employee->empinfo?->position?->department?->company?->name }}
                             </span>
 
                             <span class="inline-flex items-center gap-1.5">
                                 <flux:icon.building-office class="size-4" />
 
                                 {{-- Static --}}
-                                {{ $employee->empinfo->position->department->name }}
+                                {{ $employee->empinfo?->position?->department?->name }}
                             </span>
                         </div>
                     </div>
@@ -322,13 +322,13 @@
                     <div class="px-6 py-4 sm:border-b sm:border-zinc-100 sm:dark:border-zinc-800">
                         <dt class="text-xs text-zinc-500 dark:text-zinc-400">Company</dt>
                         <dd class="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
-                            {{ $employee->empinfo->position->department->company->name }}</dd>
+                            {{ $employee->empinfo?->position?->department?->company?->name }}</dd>
                     </div>
 
                     <div class="px-6 py-4 sm:border-b sm:border-zinc-100 sm:dark:border-zinc-800">
                         <dt class="text-xs text-zinc-500 dark:text-zinc-400">Department</dt>
                         <dd class="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
-                            {{ $employee->empinfo->position->department->name }}</dd>
+                            {{ $employee->empinfo?->position?->department?->name }}</dd>
                     </div>
 
                     <div class="px-6 py-4 sm:border-b sm:border-zinc-100 sm:dark:border-zinc-800">
@@ -379,25 +379,25 @@
                     <div>
                         <p class="text-xs text-zinc-500 dark:text-zinc-400">SSS Number</p>
                         <p class="mt-1.5 text-sm font-medium text-zinc-800 dark:text-zinc-200">
-                            {{ $employee->govid->sss_no }}</p>
+                            {{ $employee->govid?->sss_no ?: '-' }}</p>
                     </div>
 
                     <div>
                         <p class="text-xs text-zinc-500 dark:text-zinc-400">TIN</p>
                         <p class="mt-1.5 text-sm font-medium text-zinc-800 dark:text-zinc-200">
-                            {{ $employee->govid->tin_no ?: 'N/A' }}</p>
+                            {{ $employee->govid?->tin_no ?: '-' }}</p>
                     </div>
 
                     <div>
                         <p class="text-xs text-zinc-500 dark:text-zinc-400">PhilHealth</p>
                         <p class="mt-1.5 text-sm font-medium text-zinc-800 dark:text-zinc-200">
-                            {{ $employee->govid->philhealth_no ?: 'N/A' }}</p>
+                            {{ $employee->govid?->philhealth_no ?: '-' }}</p>
                     </div>
 
                     <div>
                         <p class="text-xs text-zinc-500 dark:text-zinc-400">Pag-IBIG</p>
                         <p class="mt-1.5 text-sm font-medium text-zinc-800 dark:text-zinc-200">
-                            {{ $employee->govid->pagibig_no ?: 'N/A' }}</p>
+                            {{ $employee->govid?->pagibig_no ?: '-' }}</p>
                     </div>
                 </div>
             </section>

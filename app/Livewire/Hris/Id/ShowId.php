@@ -69,7 +69,7 @@ class ShowId extends Component
         $this->pagibig = $data->govid?->pagibig_no ?: 'N/A';
 
         // Employment information
-        $this->position = $data->empinfo?->position->name ?: 'N/A';
+        $this->position = $data->empinfo?->position?->name ?: 'N/A';
         $this->company = null;
 
         // Employee Image
