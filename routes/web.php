@@ -33,7 +33,6 @@ use App\Livewire\Hris\Position\Index as PositionIndex;
 // This is for the Rover management
 use App\Livewire\Rover\CreateTicket as RoverCreateTicket;
 use App\Livewire\Rover\Index as RoverIndex;
-use App\Models\WeeklyAttendanceRecord;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', 'login');

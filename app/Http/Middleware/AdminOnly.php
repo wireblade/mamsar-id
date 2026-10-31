@@ -17,7 +17,7 @@ class AdminOnly
     {
 
         if (! auth()->check() || auth()->user()->username !== 'admin') {
-            abort(403, 'ayaw kol! ikaw jd kol.'); // You are not authorized to access this page.
+            abort(403, 'Access denied'); // You are not authorized to access this page.
         }
 
         return $next($request);

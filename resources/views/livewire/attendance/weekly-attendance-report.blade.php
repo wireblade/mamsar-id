@@ -1,11 +1,6 @@
 <div>
 
     <div class="mx-auto max-w-full space-y-6 p-4 sm:p-6 lg:p-8">
-        @auth
-            @if (auth()->user()->username === 'admin')
-                @include('livewire.attendance.partials.navbar')
-            @endif
-        @endauth
         @if (session()->has('success'))
             <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 3000)" x-show="show" x-transition:leave.duration.300ms
                 class="mb-4 flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300"

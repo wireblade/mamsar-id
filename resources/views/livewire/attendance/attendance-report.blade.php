@@ -1,12 +1,5 @@
 <div class="mx-auto w-full max-w-full space-y-5 p-3 sm:space-y-6 sm:p-5 lg:p-8">
 
-    {{-- Admin Navigation --}}
-    @auth
-        @if (auth()->user()->username === 'admin')
-            @include('livewire.attendance.partials.navbar')
-        @endif
-    @endauth
-
     {{-- Flash Message --}}
     @if (session()->has('attendance_message'))
         <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 4000)" x-show="show" x-transition
@@ -70,13 +63,14 @@
                                 Preparing Excel...
                             </span>
                         </button>
+                        <a href="{{ route('attendance.edit', ['cutoffId' => $cutoff->id]) }}"
+                            class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 sm:w-auto">
+                            Edit Attendance Records
+                        </a>
                     @endif
                 @endauth
 
-                <a href="{{ route('attendance.edit', ['cutoffId' => $cutoff->id]) }}"
-                    class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 sm:w-auto">
-                    Edit Attendance Records
-                </a>
+
             </div>
         @endif
 
@@ -168,10 +162,10 @@
 
                 <select id="attendance-status" wire:model.live="statusFilter"
                     class="min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
-                    <option value="ALL">All Statuses</option>
-                    <option value="PRESENT">Early</option>
-                    <option value="TARDY">Late</option>
-                    <option value="ABSENT">Absent</option>
+                    <option value="ALL">All</option>
+                    {{-- <option value="PRESENT">Present</option> --}}
+                    {{-- <option value="TARDY">Late</option>
+                    <option value="ABSENT">Absent</option> --}}
                     <option value="INCOMPLETE">Incomplete</option>
                 </select>
             </div>
@@ -393,16 +387,12 @@
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3">
                                     <span class="{{ $statusClasses }} rounded-full px-2.5 py-1 text-xs font-medium">
-                                        @if ($row['status'] == 'TARDY')
-                                            LATE | PRESENT
-                                        @elseif ($row['status'] == 'PRESENT' && !$row['is_half_day'])
-                                            EARLY | PRESENT
+                                        @if ($row['status'] == 'TARDY' && !$row['is_half_day'])
+                                            LATE
+                                        @elseif ($row['status'] == 'TARDY' && $row['is_half_day'])
+                                            LATE
                                         @else
-                                            @if ($row['is_half_day'])
-                                                <font class="text-blue-600 dark:text-blue-300">HALF DAY</font>
-                                            @else
-                                                {{ $row['status'] }}
-                                            @endif
+                                            {{ $row['status'] }}
                                         @endif
                                     </span>
                                 </td>

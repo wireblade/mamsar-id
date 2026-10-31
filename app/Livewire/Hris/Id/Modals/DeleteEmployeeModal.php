@@ -27,9 +27,9 @@ class DeleteEmployeeModal extends Component
 
         $this->deleteId = $id;
 
-        $this->empId = $data->empId;
+        $this->empId = $data->empinfo?->id_number;
 
-        $this->fullname = ucfirst($data->fname).($data->mname) ? ' '.strtoupper(substr($data->mname, 0, 1)).'.'.' '.ucfirst($data->lname) : ''.ucfirst($data->lname);
+        $this->fullname = $data->mname ? ucfirst($data->fname).' '.strtoupper(substr($data->mname, 0, 1)).'.'.' '.ucfirst($data->lname) : ucfirst($data->fname).' '.ucfirst($data->lname);
     }
 
     public function deleteEmployee()
@@ -52,7 +52,7 @@ class DeleteEmployeeModal extends Component
             }
         }
 
-        $employeeStorage = 'employees/'.$employee->empId;
+        $employeeStorage = 'employees/'.$employee->empinfo?->id_number;
         if (Storage::disk('public')->exists($employeeStorage)) {
             Storage::disk('public')->deleteDirectory($employeeStorage);
         }

@@ -1,13 +1,5 @@
 <div>
     <div class="mx-auto max-w-full space-y-6 p-4 sm:p-6 lg:p-8">
-
-        @include('livewire.attendance.partials.navbar')
-        @if (session()->has('success'))
-            <div
-                class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300">
-                {{ session('success') }}
-            </div>
-        @endif
         {{-- Header --}}
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>

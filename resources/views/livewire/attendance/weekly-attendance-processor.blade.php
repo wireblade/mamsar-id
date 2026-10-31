@@ -5,7 +5,7 @@
             <span aria-hidden="true">←</span>
             Back to Attendance Dashboard
         </a>
-        @include('livewire.attendance.partials.navbar')
+
         <div x-data="{
             show: false,
             message: '',
