@@ -417,35 +417,20 @@ class WeeklyAttendanceProcessor extends Component
         |--------------------------------------------------------------------------
         */
 
-        if ($hasSecondPair) {
-            // Separate morning and afternoon punches.
+        /*
+|--------------------------------------------------------------------------
+| Calculate morning and afternoon worked minutes
+|--------------------------------------------------------------------------
+*/
 
-            $morningWorked = $this->minutesBetween(
-                $effectiveMorningIn,
-                $out1,
-                $morningStart,
-                $morningEnd
-            );
+        $isSunday = Carbon::parse($date)->isSunday();
 
-            $afternoonWorked = $this->minutesBetween(
-                $in2,
-                $out2,
-                $afternoonStart,
-                $afternoonEnd
-            );
-        } elseif ($in1 && $out1) {
-            if ($in1->greaterThanOrEqualTo($morningEnd)) {
-                // A single pair beginning after the morning shift is afternoon-only.
-
-                $afternoonWorked = $this->minutesBetween(
-                    $in1,
-                    $out1,
-                    $afternoonStart,
-                    $afternoonEnd
-                );
-            } else {
-                // A single pair can cover both scheduled periods.
-                // Lunch is excluded automatically.
+        if ($isSunday) {
+            $morningWorked = null;
+            $afternoonWorked = null;
+        } else {
+            if ($hasSecondPair) {
+                // Separate morning and afternoon punches.
 
                 $morningWorked = $this->minutesBetween(
                     $effectiveMorningIn,
@@ -455,14 +440,40 @@ class WeeklyAttendanceProcessor extends Component
                 );
 
                 $afternoonWorked = $this->minutesBetween(
-                    $in1,
-                    $out1,
+                    $in2,
+                    $out2,
                     $afternoonStart,
                     $afternoonEnd
                 );
+            } elseif ($in1 && $out1) {
+                if ($in1->greaterThanOrEqualTo($morningEnd)) {
+                    // Afternoon-only attendance.
+
+                    $afternoonWorked = $this->minutesBetween(
+                        $in1,
+                        $out1,
+                        $afternoonStart,
+                        $afternoonEnd
+                    );
+                } else {
+                    // Single pair covering both scheduled periods.
+
+                    $morningWorked = $this->minutesBetween(
+                        $effectiveMorningIn,
+                        $out1,
+                        $morningStart,
+                        $morningEnd
+                    );
+
+                    $afternoonWorked = $this->minutesBetween(
+                        $in1,
+                        $out1,
+                        $afternoonStart,
+                        $afternoonEnd
+                    );
+                }
             }
         }
-
         /*
         |--------------------------------------------------------------------------
         | Morning lateness
@@ -473,12 +484,14 @@ class WeeklyAttendanceProcessor extends Component
 
         $lateMorning = 0;
 
-        if (
-            $in1 &&
-            $in1->lessThan($morningEnd) &&
-            $in1->greaterThan($morningGraceEnd)
-        ) {
-            $lateMorning = (int) $morningStart->diffInMinutes($in1);
+        if (! $isSunday) {
+            if (
+                $in1 &&
+                $in1->lessThan($morningEnd) &&
+                $in1->greaterThan($morningGraceEnd)
+            ) {
+                $lateMorning = (int) $morningStart->diffInMinutes($in1);
+            }
         }
 
         /*
@@ -498,13 +511,15 @@ class WeeklyAttendanceProcessor extends Component
 
         $lateAfternoon = 0;
 
-        if (
-            $afternoonIn &&
-            $afternoonIn->greaterThan($afternoonStart)
-        ) {
-            $lateAfternoon = (int) $afternoonStart->diffInMinutes(
-                $afternoonIn
-            );
+        if (! $isSunday) {
+            if (
+                $afternoonIn &&
+                $afternoonIn->greaterThan($afternoonStart)
+            ) {
+                $lateAfternoon = (int) $afternoonStart->diffInMinutes(
+                    $afternoonIn
+                );
+            }
         }
 
         /*
@@ -547,7 +562,9 @@ class WeeklyAttendanceProcessor extends Component
             'late_minutes_morning' => $lateMorning,
             'late_minutes_afternoon' => $lateAfternoon,
             'total_late_minutes' => $lateMorning + $lateAfternoon,
-            'total_minutes_worked' => $morningWorked + $afternoonWorked,
+            'total_minutes_worked' => $isSunday
+    ? null
+    : $morningWorked + $afternoonWorked,
             'is_half_day' => $isHalfDay,
             'status' => $status,
         ];

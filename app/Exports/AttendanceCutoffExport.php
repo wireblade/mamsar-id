@@ -13,12 +13,28 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 class AttendanceCutoffExport implements FromCollection, WithHeadings, WithMapping, WithStyles
 {
     public function __construct(
-        private readonly AttendanceCutoff $cutoff
+        private readonly AttendanceCutoff $cutoff,
+        private readonly ?string $startDate = null,
+        private readonly ?string $endDate = null
     ) {}
 
     public function collection(): Collection
     {
         return $this->cutoff->records()
+            ->when($this->startDate, function ($query) {
+                $query->whereDate(
+                    'attendance_date',
+                    '>=',
+                    $this->startDate
+                );
+            })
+            ->when($this->endDate, function ($query) {
+                $query->whereDate(
+                    'attendance_date',
+                    '<=',
+                    $this->endDate
+                );
+            })
             ->orderBy('employee_name')
             ->orderBy('attendance_date')
             ->get();

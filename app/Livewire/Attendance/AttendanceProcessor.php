@@ -462,14 +462,16 @@ class AttendanceProcessor extends Component
                 $date->lessThanOrEqualTo($end);
                 $date->addDay()
             ) {
-                // Sundays are not working days.
-                if ($date->isSunday()) {
-                    continue;
-                }
+                $isSunday = $date->isSunday();
 
                 $dateString = $date->toDateString();
 
-                $record = $attendanceByDate[$acNo][$dateString] ?? [];
+                // Only process dates that actually exist in the uploaded Excel file.
+                if (! isset($attendanceByDate[$acNo][$dateString])) {
+                    continue;
+                }
+
+                $record = $attendanceByDate[$acNo][$dateString];
 
                 /*
                 |--------------------------------------------------------------------------
@@ -547,40 +549,46 @@ class AttendanceProcessor extends Component
                 |--------------------------------------------------------------------------
                 */
 
-                $morningInForWork = $morningIn;
+                if ($isSunday) {
+                    $morningWorked = null;
+                    $afternoonWorked = null;
+                    $totalMinutesWorked = null;
+                } else {
+                    $morningInForWork = $morningIn;
 
-                if ($morningIn) {
-                    $shiftStart = Carbon::parse(
-                        $dateString.' '.$shift['morning_start']
-                    );
+                    if ($morningIn) {
+                        $shiftStart = Carbon::parse(
+                            $dateString.' '.$shift['morning_start']
+                        );
 
-                    $graceEnd = $shiftStart->copy()->addMinutes(
-                        $shift['morning_grace']
-                    );
+                        $graceEnd = $shiftStart->copy()->addMinutes(
+                            $shift['morning_grace']
+                        );
 
-                    if (
-                        $morningIn->greaterThan($shiftStart) &&
-                        $morningIn->lessThanOrEqualTo($graceEnd)
-                    ) {
-                        $morningInForWork = $shiftStart;
+                        if (
+                            $morningIn->greaterThan($shiftStart) &&
+                            $morningIn->lessThanOrEqualTo($graceEnd)
+                        ) {
+                            $morningInForWork = $shiftStart;
+                        }
                     }
+
+                    $morningWorked = $this->minutesWorked(
+                        $morningInForWork,
+                        $morningOut,
+                        $shift['morning_start'],
+                        $shift['morning_end']
+                    );
+
+                    $afternoonWorked = $this->minutesWorked(
+                        $afternoonIn,
+                        $afternoonOut,
+                        $shift['afternoon_start'],
+                        $shift['afternoon_end']
+                    );
+
+                    $totalMinutesWorked = $morningWorked + $afternoonWorked;
                 }
-
-                $morningWorked = $this->minutesWorked(
-                    $morningInForWork,
-                    $morningOut,
-                    $shift['morning_start'],
-                    $shift['morning_end']
-                );
-
-                $afternoonWorked = $this->minutesWorked(
-                    $afternoonIn,
-                    $afternoonOut,
-                    $shift['afternoon_start'],
-                    $shift['afternoon_end']
-                );
-
-                $totalMinutesWorked = $morningWorked + $afternoonWorked;
 
                 /*
                 |--------------------------------------------------------------------------
@@ -593,7 +601,10 @@ class AttendanceProcessor extends Component
                 |
                 */
 
-                if ($isAfternoonOnly) {
+                if ($isSunday) {
+                    $morningLate = 0;
+                    $afternoonLate = 0;
+                } elseif ($isAfternoonOnly) {
                     // Afternoon-only attendance must not receive morning lateness.
                     $morningLate = 0;
 
@@ -639,7 +650,10 @@ class AttendanceProcessor extends Component
 
                 $isHalfDay = $sessionsWorked === 1;
 
-                if (! $hasAnyClock) {
+                if ($isSunday && ! $hasAnyClock) {
+                    $status = 'REST DAY';
+                    $isHalfDay = false;
+                } elseif (! $hasAnyClock) {
                     $status = 'ABSENT';
                     $isHalfDay = false;
                 } elseif ($incomplete) {

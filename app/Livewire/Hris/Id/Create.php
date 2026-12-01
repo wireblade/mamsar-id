@@ -99,8 +99,8 @@ class Create extends Component
             'tin_no' => 'nullable|string|max:255',
             'pagibig_no' => 'nullable|string|max:255',
             'philhealth_no' => 'nullable|string|max:255',
-            'picture_path' => 'nullable|image|mimes:jpeg,jpg,png|max:2048',
-            'signature_path' => 'nullable|image|mimes:png|max:2048',
+            'picture_path' => 'nullable|image|mimes:jpeg,jpg,png|max:8192',
+            'signature_path' => 'nullable|image|mimes:png|max:8192',
         ]);
 
         // Check if an employee with the same first and last name already exists

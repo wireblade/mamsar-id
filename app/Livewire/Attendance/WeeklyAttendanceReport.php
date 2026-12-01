@@ -243,29 +243,13 @@ class WeeklyAttendanceReport extends Component
             $effectiveMorningIn = $morningStart->copy();
         }
 
-        if ($hasSecondPair) {
-            $morningWorked = $this->minutesBetween(
-                $effectiveMorningIn,
-                $out1,
-                $morningStart,
-                $morningEnd
-            );
+        $isSunday = Carbon::parse($date)->isSunday();
 
-            $afternoonWorked = $this->minutesBetween(
-                $in2,
-                $out2,
-                $afternoonStart,
-                $afternoonEnd
-            );
-        } elseif ($in1 && $out1) {
-            if ($in1->greaterThanOrEqualTo($morningEnd)) {
-                $afternoonWorked = $this->minutesBetween(
-                    $in1,
-                    $out1,
-                    $afternoonStart,
-                    $afternoonEnd
-                );
-            } else {
+        if ($isSunday) {
+            $morningWorked = null;
+            $afternoonWorked = null;
+        } else {
+            if ($hasSecondPair) {
                 $morningWorked = $this->minutesBetween(
                     $effectiveMorningIn,
                     $out1,
@@ -274,20 +258,45 @@ class WeeklyAttendanceReport extends Component
                 );
 
                 $afternoonWorked = $this->minutesBetween(
-                    $in1,
-                    $out1,
+                    $in2,
+                    $out2,
                     $afternoonStart,
                     $afternoonEnd
                 );
+            } elseif ($in1 && $out1) {
+                if ($in1->greaterThanOrEqualTo($morningEnd)) {
+                    $afternoonWorked = $this->minutesBetween(
+                        $in1,
+                        $out1,
+                        $afternoonStart,
+                        $afternoonEnd
+                    );
+                } else {
+                    $morningWorked = $this->minutesBetween(
+                        $effectiveMorningIn,
+                        $out1,
+                        $morningStart,
+                        $morningEnd
+                    );
+
+                    $afternoonWorked = $this->minutesBetween(
+                        $in1,
+                        $out1,
+                        $afternoonStart,
+                        $afternoonEnd
+                    );
+                }
             }
         }
 
         // Only morning lateness triggers Tardy status.
         $lateMorning = 0;
 
-        if ($in1 && $in1->lessThan($morningEnd)) {
-            if ($in1->greaterThan($graceEnd)) {
-                $lateMorning = (int) $morningStart->diffInMinutes($in1);
+        if (! $isSunday) {
+            if ($in1 && $in1->lessThan($morningEnd)) {
+                if ($in1->greaterThan($graceEnd)) {
+                    $lateMorning = (int) $morningStart->diffInMinutes($in1);
+                }
             }
         }
 
@@ -302,11 +311,11 @@ class WeeklyAttendanceReport extends Component
 
         $lateAfternoon = 0;
 
-        if ($afternoonIn && $afternoonIn->greaterThan($afternoonStart)) {
-            $lateAfternoon = (int) $afternoonStart->diffInMinutes($afternoonIn);
+        if (! $isSunday) {
+            if ($afternoonIn && $afternoonIn->greaterThan($afternoonStart)) {
+                $lateAfternoon = (int) $afternoonStart->diffInMinutes($afternoonIn);
+            }
         }
-
-        $isSunday = Carbon::parse($date)->isSunday();
 
         $isHalfDay = false;
 
@@ -334,7 +343,9 @@ class WeeklyAttendanceReport extends Component
             'late_minutes_morning' => $lateMorning,
             'late_minutes_afternoon' => $lateAfternoon,
             'total_late_minutes' => $lateMorning + $lateAfternoon,
-            'total_minutes_worked' => $morningWorked + $afternoonWorked,
+            'total_minutes_worked' => $isSunday
+    ? null
+    : $morningWorked + $afternoonWorked,
             'is_half_day' => $isHalfDay,
             'status' => $status,
         ];

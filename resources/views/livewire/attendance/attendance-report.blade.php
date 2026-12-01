@@ -1,15 +1,40 @@
 <div class="mx-auto w-full max-w-full space-y-5 p-3 sm:space-y-6 sm:p-5 lg:p-8">
 
-    {{-- Flash Message --}}
+    {{-- Fixed Flash Notification --}}
     @if (session()->has('attendance_message'))
         <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 4000)" x-show="show" x-transition
-            class="flex items-start justify-between gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/30 dark:text-green-300">
-            <span>{{ session('attendance_message') }}</span>
+            class="fixed left-4 right-4 top-4 z-[100] sm:left-auto sm:w-full sm:max-w-md">
 
-            <button type="button" @click="show = false" class="shrink-0 text-lg leading-none"
-                aria-label="Dismiss notification">
-                &times;
-            </button>
+            <div
+                class="flex items-start gap-3 rounded-xl border border-green-200 bg-white p-4 shadow-xl dark:border-green-800 dark:bg-zinc-900">
+
+                {{-- Success Icon --}}
+                <div
+                    class="flex size-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">
+                    <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+                    </svg>
+                </div>
+
+                {{-- Message --}}
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-semibold text-zinc-900 dark:text-white">
+                        Success
+                    </p>
+
+                    <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                        {{ session('attendance_message') }}
+                    </p>
+                </div>
+
+                {{-- Close Button --}}
+                <button type="button" @click="show = false"
+                    class="shrink-0 text-xl leading-none text-zinc-400 hover:text-zinc-600 dark:hover:text-white"
+                    aria-label="Dismiss notification">
+                    &times;
+                </button>
+
+            </div>
         </div>
     @endif
 
@@ -53,20 +78,148 @@
             <div class="grid shrink-0 grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
                 @auth
                     @if (auth()->user()->username === 'admin')
-                        <button type="button" wire:click="exportExcel" wire:loading.attr="disabled"
-                            wire:target="exportExcel"
-                            class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
-                            <span wire:loading.remove wire:target="exportExcel">
+                        <div x-data="{ showExportModal: false }">
+
+                            {{-- Open Export Modal --}}
+                            <button type="button" @click="showExportModal = true"
+                                class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 sm:w-auto">
                                 Export to Excel
-                            </span>
-                            <span wire:loading wire:target="exportExcel">
-                                Preparing Excel...
-                            </span>
-                        </button>
-                        <a href="{{ route('attendance.edit', ['cutoffId' => $cutoff->id]) }}"
-                            class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 sm:w-auto">
-                            Edit Attendance Records
-                        </a>
+                            </button>
+
+                            {{-- Export Modal --}}
+                            <div x-show="showExportModal" x-cloak x-transition.opacity
+                                @keydown.escape.window="showExportModal = false"
+                                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+
+                                <div @click.outside="showExportModal = false"
+                                    class="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+
+                                    {{-- Modal Header --}}
+                                    <div class="mb-6 flex items-center justify-between">
+                                        <div>
+                                            <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">
+                                                Export Attendance
+                                            </h2>
+
+                                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                                                Select which attendance records to export.
+                                            </p>
+                                        </div>
+
+                                        <button type="button" @click="showExportModal = false"
+                                            class="text-2xl text-zinc-400 hover:text-zinc-600">
+                                            &times;
+                                        </button>
+                                    </div>
+
+                                    {{-- Export Options --}}
+                                    <div class="space-y-3">
+
+                                        @foreach ([
+            'all' => 'Entire Cutoff',
+            'single' => 'Specific Date',
+            'range' => 'Custom Date Range',
+        ] as $value => $label)
+                                            <label
+                                                class="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-200 p-3 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800">
+
+                                                <input type="radio" wire:model.live="exportType"
+                                                    value="{{ $value }}" class="accent-green-600">
+
+                                                <span class="text-sm font-medium text-zinc-700 dark:text-zinc-200">
+                                                    {{ $label }}
+                                                </span>
+
+                                            </label>
+                                        @endforeach
+
+                                        @error('exportType')
+                                            <p class="text-xs text-red-500">{{ $message }}</p>
+                                        @enderror
+
+                                    </div>
+
+                                    {{-- Date Selection --}}
+                                    @if ($exportType === 'single' || $exportType === 'range')
+                                        <div class="mt-5 space-y-4">
+
+                                            <div>
+                                                <label
+                                                    class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+
+                                                    {{ $exportType === 'single' ? 'Attendance Date' : 'Start Date' }}
+
+                                                </label>
+
+                                                <input type="date" wire:model="exportStartDate"
+                                                    min="{{ $startDate }}" max="{{ $endDate }}"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+
+                                                @error('exportStartDate')
+                                                    <p class="mt-1 text-xs text-red-500">
+                                                        {{ $message }}
+                                                    </p>
+                                                @enderror
+                                            </div>
+
+                                            @if ($exportType === 'range')
+                                                <div>
+                                                    <label
+                                                        class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                                                        End Date
+                                                    </label>
+
+                                                    <input type="date" wire:model="exportEndDate"
+                                                        min="{{ $startDate }}" max="{{ $endDate }}"
+                                                        class="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+
+                                                    @error('exportEndDate')
+                                                        <p class="mt-1 text-xs text-red-500">
+                                                            {{ $message }}
+                                                        </p>
+                                                    @enderror
+                                                </div>
+                                            @endif
+
+                                        </div>
+                                    @endif
+
+                                    @error('export')
+                                        <p class="mt-3 text-sm text-red-500">
+                                            {{ $message }}
+                                        </p>
+                                    @enderror
+
+                                    {{-- Modal Actions --}}
+                                    <div
+                                        class="mt-6 flex justify-end gap-3 border-t border-zinc-200 pt-5 dark:border-zinc-700">
+
+                                        <button type="button" @click="showExportModal = false"
+                                            class="rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                                            Cancel
+                                        </button>
+
+                                        <button type="button" wire:click="exportExcel" wire:loading.attr="disabled"
+                                            wire:target="exportExcel"
+                                            class="rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
+
+                                            <span wire:loading.remove wire:target="exportExcel">
+                                                Export Excel
+                                            </span>
+
+                                            <span wire:loading wire:target="exportExcel">
+                                                Preparing Excel...
+                                            </span>
+
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
                     @endif
                 @endauth
 
@@ -225,8 +378,12 @@
                                 Minutes Worked
                             </p>
                             <p class="mt-1 text-lg font-semibold tabular-nums text-zinc-900 dark:text-white">
-                                {{ $row['total_minutes_worked'] }}
-                                <span class="text-xs font-normal">min</span>
+                                @if ($row['total_minutes_worked'] !== null)
+                                    {{ $row['total_minutes_worked'] }}
+                                    <span class="text-xs font-normal">min</span>
+                                @else
+                                    —
+                                @endif
                             </p>
                         </div>
                     </div>
@@ -263,7 +420,8 @@
 
                     {{-- Clock Times --}}
                     <div class="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-                        <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        <p
+                            class="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                             Clock Times
                         </p>
 
@@ -278,14 +436,73 @@
                                     <p class="text-xs text-zinc-500 dark:text-zinc-400">
                                         {{ $label }}
                                     </p>
-                                    <p
-                                        class="mt-1 break-words font-medium tabular-nums text-zinc-800 dark:text-zinc-200">
-                                        {{ $row[$field] ?: '—' }}
-                                    </p>
+                                    @if (auth()->user()?->username === 'admin' && isset($editedTimes[$row['id']]))
+                                        <div class="mt-1 flex min-w-0 flex-col gap-1">
+
+                                            <input type="time"
+                                                wire:model="editedTimes.{{ $row['id'] }}.{{ $field }}"
+                                                class="w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-2 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+
+                                            <button type="button"
+                                                wire:click="$set('editedTimes.{{ $row['id'] }}.{{ $field }}', '')"
+                                                class="self-start text-xs font-medium text-red-600 hover:text-red-700 dark:text-red-400">
+                                                Clear
+                                            </button>
+
+                                        </div>
+                                    @else
+                                        <p
+                                            class="mt-1 break-words font-medium tabular-nums text-zinc-800 dark:text-zinc-200">
+                                            {{ $row[$field] ?: '—' }}
+                                        </p>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>
                     </div>
+
+                    {{-- Mobile Editing Actions --}}
+                    @if (auth()->user()?->username === 'admin')
+                        <div class="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+
+                            @if (isset($editedTimes[$row['id']]))
+                                @error('editedTimes.' . $row['id'])
+                                    <p class="mb-3 text-xs text-red-500">
+                                        {{ $message }}
+                                    </p>
+                                @enderror
+
+                                <div class="grid grid-cols-2 gap-2">
+
+                                    <button type="button" wire:click="cancelEdit({{ $row['id'] }})"
+                                        class="w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                                        Cancel
+                                    </button>
+
+                                    <button type="button" wire:click="saveTimes({{ $row['id'] }})"
+                                        wire:loading.attr="disabled" wire:target="saveTimes({{ $row['id'] }})"
+                                        class="w-full rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-50">
+
+                                        <span wire:loading.remove wire:target="saveTimes({{ $row['id'] }})">
+                                            Save
+                                        </span>
+
+                                        <span wire:loading wire:target="saveTimes({{ $row['id'] }})">
+                                            Saving...
+                                        </span>
+
+                                    </button>
+
+                                </div>
+                            @else
+                                <button type="button" wire:click="editTimes({{ $row['id'] }})"
+                                    class="w-full rounded-lg border border-orange-200 px-4 py-2.5 text-sm font-semibold text-orange-600 hover:bg-orange-50 dark:border-orange-900 dark:text-orange-400 dark:hover:bg-orange-900/20">
+                                    Edit Attendance
+                                </button>
+                            @endif
+
+                        </div>
+                    @endif
                 </article>
             @empty
                 <div
@@ -302,26 +519,32 @@
 
         {{-- Desktop and Tablet Attendance Table --}}
         <section
-            class="hidden rounded-xl border border-zinc-200 bg-white lg:block dark:border-zinc-800 dark:bg-zinc-900">
-            <div>
+            class="hidden w-full min-w-0 overflow-hidden rounded-xl border border-zinc-200 bg-white lg:block dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="w-full overflow-x-auto">
                 <table class="w-full min-w-[1400px] divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
-                    <thead class="sticky top-0 z-30 bg-zinc-50 dark:bg-zinc-800">
-                        <tr
-                            class="text-left text-xs font-semibold uppercase tracking-wider text-orange-500 dark:text-orange-400">
-                            <th class="whitespace-nowrap px-4 py-3">AC-No.</th>
-                            <th class="whitespace-nowrap px-4 py-3">Name</th>
-                            <th class="whitespace-nowrap px-4 py-3">Date</th>
-                            <th class="whitespace-nowrap px-4 py-3 text-center">Half Day</th>
-                            <th class="whitespace-nowrap px-4 py-3 text-right">Late Morning</th>
-                            <th class="whitespace-nowrap px-4 py-3 text-right">Late Afternoon</th>
-                            <th class="whitespace-nowrap px-4 py-3 text-right">Total Late</th>
-                            <th class="whitespace-nowrap px-4 py-3 text-right">Minutes Worked</th>
-                            <th class="whitespace-nowrap px-4 py-3">In 1</th>
-                            <th class="whitespace-nowrap px-4 py-3">Out 1</th>
-                            <th class="whitespace-nowrap px-4 py-3">In 2</th>
-                            <th class="whitespace-nowrap px-4 py-3">Out 2</th>
-                            <th class="whitespace-nowrap px-4 py-3">Status</th>
-                        </tr>
+                    <tr
+                        class="text-left text-xs font-semibold uppercase tracking-wider text-orange-500 dark:text-orange-400">
+                        <th class="whitespace-nowrap px-4 py-3">AC-No.</th>
+                        <th class="whitespace-nowrap px-4 py-3">Name</th>
+                        <th class="whitespace-nowrap px-4 py-3">Date</th>
+                        <th class="whitespace-nowrap px-4 py-3 text-center">Half Day</th>
+                        <th class="whitespace-nowrap px-4 py-3 text-right">Late Morning</th>
+                        <th class="whitespace-nowrap px-4 py-3 text-right">Late Afternoon</th>
+                        <th class="whitespace-nowrap px-4 py-3 text-right">Total Late</th>
+                        <th class="whitespace-nowrap px-4 py-3 text-right">Minutes Worked</th>
+                        <th class="whitespace-nowrap px-4 py-3">In 1</th>
+                        <th class="whitespace-nowrap px-4 py-3">Out 1</th>
+                        <th class="whitespace-nowrap px-4 py-3">In 2</th>
+                        <th class="whitespace-nowrap px-4 py-3">Out 2</th>
+                        {{-- <th class="whitespace-nowrap px-4 py-3">Status</th> --}}
+                        @auth
+                            @if (auth()->user()->username === 'admin')
+                                <th class="whitespace-nowrap px-4 py-3 text-center">
+                                    Actions
+                                </th>
+                            @endif
+                        @endauth
+                    </tr>
                     </thead>
 
                     <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -371,21 +594,36 @@
                                 </td>
                                 <td
                                     class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-zinc-700 dark:text-zinc-300">
-                                    {{ $row['total_minutes_worked'] }} min
+                                    @if ($row['total_minutes_worked'] !== null)
+                                        {{ $row['total_minutes_worked'] }} min
+                                    @else
+                                        —
+                                    @endif
                                 </td>
-                                <td class="whitespace-nowrap px-4 py-3 text-zinc-600 dark:text-zinc-400">
-                                    {{ $row['clock_in_1'] ?: '—' }}
-                                </td>
-                                <td class="whitespace-nowrap px-4 py-3 text-zinc-600 dark:text-zinc-400">
-                                    {{ $row['clock_out_1'] ?: '—' }}
-                                </td>
-                                <td class="whitespace-nowrap px-4 py-3 text-zinc-600 dark:text-zinc-400">
-                                    {{ $row['clock_in_2'] ?: '—' }}
-                                </td>
-                                <td class="whitespace-nowrap px-4 py-3 text-zinc-600 dark:text-zinc-400">
-                                    {{ $row['clock_out_2'] ?: '—' }}
-                                </td>
-                                <td class="whitespace-nowrap px-4 py-3">
+                                @foreach (['clock_in_1', 'clock_out_1', 'clock_in_2', 'clock_out_2'] as $field)
+                                    <td class="whitespace-nowrap px-4 py-3 text-zinc-600 dark:text-zinc-400">
+
+                                        @if (auth()->user()?->username === 'admin' && isset($editedTimes[$row['id']]))
+                                            <div class="flex flex-col items-start gap-1">
+
+                                                <input type="time"
+                                                    wire:model="editedTimes.{{ $row['id'] }}.{{ $field }}"
+                                                    class="w-32 rounded-lg border border-zinc-300 bg-white px-2 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+
+                                                <button type="button"
+                                                    wire:click="$set('editedTimes.{{ $row['id'] }}.{{ $field }}', '')"
+                                                    class="text-xs font-medium text-red-600 hover:text-red-700 dark:text-red-400">
+                                                    Clear
+                                                </button>
+
+                                            </div>
+                                        @else
+                                            {{ $row[$field] ?: '—' }}
+                                        @endif
+
+                                    </td>
+                                @endforeach
+                                {{-- <td class="whitespace-nowrap px-4 py-3">
                                     <span class="{{ $statusClasses }} rounded-full px-2.5 py-1 text-xs font-medium">
                                         @if ($row['status'] == 'TARDY' && !$row['is_half_day'])
                                             LATE
@@ -395,11 +633,61 @@
                                             {{ $row['status'] }}
                                         @endif
                                     </span>
-                                </td>
+                                </td> --}}
+                                @auth
+                                    @if (auth()->user()->username === 'admin')
+                                        <td class="whitespace-nowrap px-4 py-3">
+
+                                            @if (isset($editedTimes[$row['id']]))
+                                                <div class="flex items-center justify-center gap-2">
+
+                                                    <button type="button" wire:click="saveTimes({{ $row['id'] }})"
+                                                        wire:loading.attr="disabled"
+                                                        wire:target="saveTimes({{ $row['id'] }})"
+                                                        class="rounded-lg bg-orange-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-orange-700 disabled:opacity-50">
+
+                                                        <span wire:loading.remove
+                                                            wire:target="saveTimes({{ $row['id'] }})">
+                                                            Save
+                                                        </span>
+
+                                                        <span wire:loading wire:target="saveTimes({{ $row['id'] }})">
+                                                            Saving...
+                                                        </span>
+
+                                                    </button>
+
+                                                    <button type="button" wire:click="cancelEdit({{ $row['id'] }})"
+                                                        class="rounded-lg border border-zinc-300 px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                                                        Cancel
+                                                    </button>
+
+                                                </div>
+
+                                                @error('editedTimes.' . $row['id'])
+                                                    <p class="mt-2 max-w-48 whitespace-normal text-xs text-red-500">
+                                                        {{ $message }}
+                                                    </p>
+                                                @enderror
+                                            @else
+                                                <div class="flex justify-center">
+
+                                                    <button type="button" wire:click="editTimes({{ $row['id'] }})"
+                                                        class="rounded-lg border border-orange-200 px-3 py-2 text-xs font-semibold text-orange-600 transition hover:bg-orange-50 dark:border-orange-900 dark:text-orange-400 dark:hover:bg-orange-900/20">
+                                                        Edit
+                                                    </button>
+
+                                                </div>
+                                            @endif
+
+                                        </td>
+                                    @endif
+                                @endauth
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="13" class="px-4 py-12 text-center">
+                                <td colspan="{{ auth()->user()?->username === 'admin' ? 14 : 13 }}"
+                                    class="px-4 py-12 text-center">
                                     <p class="font-medium text-zinc-700 dark:text-zinc-300">
                                         No attendance records found
                                     </p>

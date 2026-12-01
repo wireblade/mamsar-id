@@ -68,7 +68,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware('admin.only')->group(function() {
 
     Route::get('attendance/regular', AttendanceProcessor::class)->name('attendance.processor');
-    Route::get('attendance/regular/record-editor', AttendanceRecordEditor::class)->name('attendance.edit');
     Route::get('/attendance/weekly/', WeeklyAttendanceProcessor::class)->name('attendance.weekly.process');
 
 });

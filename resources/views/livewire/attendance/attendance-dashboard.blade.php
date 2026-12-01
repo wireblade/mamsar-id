@@ -112,47 +112,79 @@
         </div>
 
     </div>
-    {{-- Footer --}}
-    <footer
-        class="mt-12 border-t border-zinc-300/80 bg-white/85 px-4 py-6 text-center backdrop-blur-md dark:border-zinc-700/80 dark:bg-zinc-950/85">
+    <footer class="mt-10 border-t border-zinc-200 px-4 py-8 dark:border-zinc-800">
+        <div class="mx-auto max-w-2xl space-y-5 text-center">
 
-        <p class="text-xs font-semibold tracking-wide text-zinc-800 dark:text-zinc-100">
-            MCIC <span class="mx-1 text-orange-500">|</span> IT Department
-        </p>
+            {{-- Application Identity --}}
+            <div class="space-y-2">
+                <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
+                    Independently Developed Utility
+                </p>
 
-        <p class="mt-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-            Attendance Management System
-        </p>
+                <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">
+                    Attendance Management Tool
+                </h2>
 
-        <div class="mx-auto my-4 h-px w-10 bg-orange-500"></div>
+                <p class="text-sm text-zinc-600 dark:text-zinc-400">
+                    Developed by
+                    <span class="font-semibold text-orange-600 dark:text-orange-400">
+                        PBG
+                    </span>
+                    &middot; IT Specialist
+                </p>
+            </div>
 
-        <p class="text-xs text-zinc-700 dark:text-zinc-300">
-            Developed by
-            <span class="font-semibold text-zinc-900 dark:text-white">PBG</span>
-            <span class="mx-1">·</span>
-            IT Specialist
-        </p>
+            {{-- Purpose and Disclaimer --}}
+            <div class="space-y-3 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
 
-        {{-- System Environment --}}
-        <div
-            class="mx-auto mt-4 max-w-md space-y-1.5 rounded-lg border border-zinc-200/80 bg-zinc-100/90 px-4 py-3 text-[11px] text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-900/90 dark:text-zinc-300">
-            <p>
-                Hosted on the IT workstation
-                <span class="mx-1 text-orange-500">·</span>
-                Laragon / Nginx
-            </p>
+                <p>
+                    This tool was independently developed as a personal
+                    initiative to simplify attendance processing, improve
+                    daily workflow efficiency, and provide convenient
+                    access to attendance information for authorized personnel.
+                </p>
 
-            <p>Database: PostgreSQL</p>
+                <p>
+                    This is an unofficial utility and is not presented
+                    as an official MAMSAR software product.
+                </p>
+            </div>
 
-            <p>For internal office-network use</p>
+            {{-- Divider --}}
+            <div class="mx-auto h-px w-16 bg-zinc-200 dark:bg-zinc-700"></div>
+
+            {{-- Technical Information --}}
+            <div class="space-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+                <p>
+                    Hosted on the IT workstation &middot; Laragon / Nginx
+                </p>
+
+                <p>
+                    Database: PostgreSQL
+                </p>
+
+                <p>
+                    For authorized internal office-network use only
+                </p>
+
+                <p class="pt-2">
+                    Built with Laravel, Livewire, PHP, Alpine.js,
+                    and Tailwind CSS
+                </p>
+            </div>
+
+            {{-- Developer Credit --}}
+            <div class="space-y-1 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+
+                <p class="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                    Developed by PBG &middot; {{ now()->year }}
+                </p>
+
+                <p class="text-[11px] text-zinc-400 dark:text-zinc-500">
+                    Created for convenience, productivity, and efficiency.
+                </p>
+            </div>
+
         </div>
-
-        <p class="mt-4 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-            Built with Laravel, Livewire, PHP, Alpine.js, and Tailwind CSS
-        </p>
-
-        <p class="mt-3 text-[10px] text-zinc-600 dark:text-zinc-400">
-            &copy; {{ date('Y') }} MCIC. All rights reserved.
-        </p>
     </footer>
 </div>

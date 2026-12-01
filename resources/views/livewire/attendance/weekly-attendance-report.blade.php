@@ -195,7 +195,8 @@
                                         <td class="whitespace-nowrap px-4 py-3">{{ $record->late_minutes_afternoon }}
                                         </td>
                                         <td class="whitespace-nowrap px-4 py-3">{{ $record->total_late_minutes }}</td>
-                                        <td class="whitespace-nowrap px-4 py-3">{{ $record->total_minutes_worked }}
+                                        <td class="whitespace-nowrap px-4 py-3">
+                                            {{ $record->total_minutes_worked ?? '—' }}
                                         </td>
                                         <td class="whitespace-nowrap px-4 py-3">{{ $record->clock_in_1 ?? '—' }}</td>
                                         <td class="whitespace-nowrap px-4 py-3">{{ $record->clock_out_1 ?? '—' }}</td>
